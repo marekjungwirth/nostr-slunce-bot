@@ -18,20 +18,27 @@ CR_LAT=49.74
 CR_LNG=15.34
 API_URL="https://api.sunrise-sunset.org/json?lat=${CR_LAT}&lng=${CR_LNG}&formatted=0&date=today"
 
+# --- Soubor s tajným klíčem (BOT_NOSTR_NSEC=nsec1...) ---
+# Klíč NIKDY nepatří do tohoto skriptu ani do gitu. Viz .env.example.
+ENV_FILE="$BOT_DIR/.env"
+
 # --- Přesměrování logování ---
 exec >> "$LOG_FILE" 2>&1
+
+# --- Načtení klíče (PŘED zapnutím debug režimu, aby se klíč nedostal do logu) ---
+if [ -f "$ENV_FILE" ]; then
+    set -a
+    . "$ENV_FILE"
+    set +a
+fi
 
 # --- Debug režim ---
 set -x
 
-# --- NASTAVENÍ KLÍČE (AŽ PO EXEC!) ---
-export BOT_NOSTR_NSEC="REMOVED_NSEC"
-# -------------------------------------
-
 echo "$($DATE_PATH): Plánovač spuštěn (jednou denně)..."
 
 if [ -z "$BOT_NOSTR_NSEC" ]; then
-    echo "$($DATE_PATH): CHYBA - BOT_NOSTR_NSEC je prázdný! Ukončuji."
+    echo "$($DATE_PATH): CHYBA - BOT_NOSTR_NSEC je prázdný! Vytvoř $ENV_FILE podle .env.example. Ukončuji."
     echo "---"
     exit 1
 fi
@@ -76,8 +83,9 @@ fi
 
 echo "$($DATE_PATH): Dnešní časy - Východ: $SUNRISE_LOCAL_AT, Západ: $SUNSET_LOCAL_AT"
 
-SUNRISE_CMD="cd $BOT_DIR; export BOT_NOSTR_NSEC='$BOT_NOSTR_NSEC'; $NODE_PATH $BOT_SCRIPT sunrise >> $BOT_LOG_FILE 2>&1"
-SUNSET_CMD="cd $BOT_DIR; export BOT_NOSTR_NSEC='$BOT_NOSTR_NSEC'; $NODE_PATH $BOT_SCRIPT sunset >> $BOT_LOG_FILE 2>&1"
+# Klíč se do naplánované úlohy nevkládá, úloha si ho sama načte z $ENV_FILE
+SUNRISE_CMD="cd $BOT_DIR; set -a; . $ENV_FILE; set +a; $NODE_PATH $BOT_SCRIPT sunrise >> $BOT_LOG_FILE 2>&1"
+SUNSET_CMD="cd $BOT_DIR; set -a; . $ENV_FILE; set +a; $NODE_PATH $BOT_SCRIPT sunset >> $BOT_LOG_FILE 2>&1"
 
 echo "$($DATE_PATH): Plánuji úkol pro východ na $SUNRISE_LOCAL_AT..."
 echo "$SUNRISE_CMD" | $AT_PATH "$SUNRISE_LOCAL_AT"

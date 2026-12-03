@@ -1,2 +1,11 @@
-node_modules
+# Závislosti / Dependencies
+node_modules/
+
+# Tajné klíče / Secrets
+.env
+
+# Logy / Logs
+*.log
+
+# macOS
 .DS_Store

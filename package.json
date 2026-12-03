@@ -1,14 +1,22 @@
 {
   "name": "nostr-sun-bot",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Nostr bot posting daily sunrise and sunset times for the Czech Republic",
+  "main": "sun-bot.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "sunrise": "node sun-bot.js sunrise",
+    "sunset": "node sun-bot.js sunset",
+    "generate-key": "node generate-key.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "nostr",
+    "bot",
+    "sunrise",
+    "sunset",
+    "czech"
+  ],
+  "author": "Marek Jungwirth",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
     "node-fetch": "^2.7.0",

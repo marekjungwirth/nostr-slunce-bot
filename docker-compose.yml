@@ -1,10 +1,9 @@
-version: "3.8"
 services:
   slunce-bot:
     build: .
     container_name: slunce_nostr_bot
-    # Zde bys nastavil uživatelské ID, aby bot mohl zapisovat do disků.
-    # U tohoto typu bota (který jen odesílá data) to není nutné.
+    env_file: .env          # BOT_NOSTR_NSEC=nsec1... (viz .env.example)
     environment:
       - NODE_ENV=production
-    restart: "no" # Bot se spustí, dokončí svou práci a vypne se.
+      - TZ=Europe/Prague
+    restart: unless-stopped # kontejner běží a čeká na cron úlohy
